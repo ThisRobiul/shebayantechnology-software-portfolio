@@ -1,0 +1,31 @@
+erDiagram
+    DEAL ||--o{ STAGE_TRANSITION : relates_to
+    DEAL ||--o{ FOLLOW_UP_TASK : relates_to
+    DEAL ||--o{ QUOTATION : relates_to
+    DEAL {
+        uuid id PK
+        string owner_id
+        string pipeline_id
+        int stage_version
+    }
+    STAGE_TRANSITION {
+        uuid id PK
+        string deal_id
+        string actor_id
+        string from_stage
+        string to_stage
+    }
+    FOLLOW_UP_TASK {
+        uuid id PK
+        string deal_id
+        string assignee_id
+        string due_at
+        string completed_at
+    }
+    QUOTATION {
+        uuid id PK
+        string deal_id
+        string revision
+        int amount_paisa
+        string currency
+    }

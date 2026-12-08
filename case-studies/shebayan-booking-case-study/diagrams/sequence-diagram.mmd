@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor U as Guest
+    participant A as Hold and confirmation service
+    participant S as Resource calendar store
+    U->>A: POST /v1/reservations
+    A->>S: Check scope, key and current state
+    alt First valid write
+        S-->>A: Commit and return HELD
+    else Same key and payload
+        S-->>A: Return recorded result
+    else Version or payload conflict
+        S-->>A: Reject update
+    end
+    A-->>U: Record, replay or conflict

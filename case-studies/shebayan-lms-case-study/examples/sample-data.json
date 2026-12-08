@@ -1,0 +1,9 @@
+{
+  "example": "synthetic",
+  "record": {
+    "id": "synthetic-101",
+    "entity": "enrollment",
+    "state": "RECORDED"
+  },
+  "scope": "reference"
+}

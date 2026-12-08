@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/module-completions",
+  "request": {
+    "enrollment": "EN-91",
+    "module": "M-4",
+    "course_version": 2
+  },
+  "response": {
+    "id": "synthetic-101",
+    "state": "RECORDED",
+    "version": 1
+  },
+  "example": "synthetic"
+}

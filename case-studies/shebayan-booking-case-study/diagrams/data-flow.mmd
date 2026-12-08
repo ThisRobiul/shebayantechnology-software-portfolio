@@ -1,0 +1,5 @@
+flowchart TD
+    S0["Find availability in venue time"] --> S1
+    S1["Create expiring hold"] --> S2
+    S2["Confirm against the active hold"] --> S3
+    S3["Notify, reschedule or release"]

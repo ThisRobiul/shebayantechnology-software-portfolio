@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Enrolled
+    Enrolled --> InProgress
+    InProgress --> Eligible
+    Eligible --> Certified
+    InProgress --> Suspended
+    Certified --> Revoked

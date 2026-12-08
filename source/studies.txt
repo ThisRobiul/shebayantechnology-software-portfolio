@@ -1,0 +1,126 @@
+erp-pos|ERP / POS Management System|Business Operations|Retail stores and multi-branch distributors|A cashier can sell the final unit just as another counter scans the same SKU.|Post the whole sale together.|POS counter|Sale receipt|Scan SKU RC-101~Rice · 1 unit~Cash received~Stock posting
+Cashier records a sale at an assigned branch. Manager approves returns. Accountant reconciles posted journals. Admin assigns branch access.
+Retail gateway|Sale posting service|Stock and accounting ledger|Receipt projection
+sale|sale_line|stock_movement|journal_entry
+cashier|sales|sku=RC-101;quantity=1;paid_paisa=7400|POSTED
+Protect stock through serialized writes in the currently documented SQLite demo. Keep inventory movement, tender, invoice and balanced posting in one transaction. Attempt the final unit from two counters and expect one sale. Identical request keys return the same receipt. Conflicting payloads return a conflict.
+A cashier scans the SKU;The server validates branch, price, quantity and tender;Commit receipt, payment, movements and journal;Print receipt from committed state
+Transactions over a shared store simplify consistency; offline finalization at multiple counters requires explicit stock allocations or a separately approved sync policy.
+শাখার বিক্রয়, স্টক, পেমেন্ট ও হিসাব একই লেনদেনে কীভাবে মিলে যায়, এই কেস স্টাডিতে তা দেখানো হয়েছে।
+ecommerce|E-Commerce Platform|Commerce|Single-store retailers and fulfilment staff|The checkout quote can become stale while a shopper is paying or another shopper buys the last variant.|Reserve stock and verify payment independently.|Checkout|Order timeline|Field Notebook · A5~Coupon STUDIO10~Delivery · Dhaka~COD order
+Shopper manages their own bag and orders. Store operator packs and updates fulfilment. Admin manages the catalogue and coupon policy.
+Storefront API|Checkout and fulfilment|Order and reservation store|Gateway event inbox
+customer_order|order_line|stock_reservation|payment_event
+shopper|orders|variant=A5-NOTEBOOK;quantity=1;coupon=STUDIO10|PENDING
+Recalculate quotes on the server and bind the request key to the customer and basket. The public demo simulates COD. A proposed gateway rollout checks the signed event and expected amount and currency, deduplicates by gateway event ID, and books payment once. A late payment for an expired reservation requires reconciliation or refund.
+Shopper selects a variant;Server rechecks coupon and stock;Commit order and reserve or decrement stock per channel;Fulfil, cancel or reconcile by state
+Reserving for a fixed TTL improves checkout fairness but can temporarily hide stock. Use a release worker and mark cancellation and refund as distinct states.
+চেকআউট, কুপন, মজুত ও অর্ডার পরিচালনার ডেমো এবং অনলাইন পেমেন্টের প্রস্তাবিত নকশা এখানে আছে।
+crm|CRM Software|Business Operations|Sales teams managing shared leads and customer accounts|Reassignments and edits leave teams unable to explain why a deal changed stage.|Record every stage decision.|Sales pipeline|Deal history|Inbound lead~Qualified~Proposal sent~Won
+Sales rep works owned leads. Manager manages pipeline rules and team tasks. Admin handles imports and field permissions.
+Sales workspace|Pipeline transition service|Deals and activity ledger|Reminder queue
+deal|stage_transition|follow_up_task|quotation
+sales_rep|deals|next_stage=qualified;version=3;note=Intro booked|QUALIFIED
+Validate stage transitions against pipeline configuration visible to the deal. Store actor, reason and version for each change. Reject a stale drag from an old browser tab and reload that deal. Lead conversion keeps the original acquisition attribution.
+Capture and deduplicate lead;Assign an owner and qualify;Link quotation and log stage transitions;Close with outcome or loss reason
+An append-only transition timeline gives traceability alongside a materialized current stage for fast board filtering. Archive retired stages used by old records.
+লিড সংগ্রহ থেকে ডিল সম্পন্ন হওয়া পর্যন্ত দায়িত্ব ও স্টেজ পরিবর্তনের ইতিহাস কীভাবে রাখা যায়, তার নকশা।
+booking|Booking & Reservation System|Service Platforms|Appointment desks, venues and resource-based businesses|Two visitors see an open slot and try to book it at the same time.|Hold the slot before confirmation.|Resource calendar|Reservation detail|Room Cedar~10:00–10:30~Hold expires in 4m~Confirmation pending
+Guest requests and changes their own booking. Scheduler controls resource availability. Admin maintains cancellation and timezone policies.
+Availability gateway|Hold and confirmation service|Resource calendar store|Expiry and reminder worker
+reservation|reserved_interval|booking_payment|booking_event
+guest|reservations|resource=CEDAR;start=2026-12-15T04:00:00Z;end=2026-12-15T04:30:00Z|HELD
+Use PostgreSQL exclusion constraints on active time ranges for exclusive resources and store intervals in UTC with the venue timezone separately. Release expired holds transactionally. During expiry versus confirmation, lock the hold and allow one valid transition. Use a distinct capacity model for seats.
+Find availability in venue time;Create expiring hold;Confirm against the active hold;Notify, reschedule or release
+Fixed slots simplify configuration, while interval exclusion handles variable durations. Rescheduling holds the replacement before releasing the original.
+একই সময়ের দুটি বুকিং ঠেকাতে অস্থায়ী হোল্ড, সময়সীমা ও নিশ্চিতকরণের নিয়ম কীভাবে কাজ করে, দেখুন।
+hospital-management|Hospital Management System|Service Platforms|Hospital reception teams, clinicians and diagnostic staff|A shared front-desk view can expose clinical information to staff who only need to coordinate a visit.|Separate appointment operations from clinical access.|Reception queue|Encounter access|Visit V-104~Checked in~Consultation queue~Clinical access limited
+Receptionist coordinates attendance. Assigned clinician views encounter records. Lab operator records assigned order results. Billing staff sees billing items only.
+Reception workspace|Encounter policy service|Clinical record store|Restricted audit export
+visit|clinical_note|diagnostic_order|record_access_log
+receptionist|visits|appointment=APPT-104;arrival=2026-12-15T04:00:00Z|CHECKED_IN
+Use assignment or a time-bounded approved exception for clinical access. Audit reads as well as edits without recording clinical text in logs. Reception searches return limited appointment fields. Retention and access policy require Institutional approval and jurisdiction-specific review.
+Register a fictional patient;Check in and allocate queue number;Open encounter under assigned clinician;Complete visit and export minimum billing metadata
+A single patient identifier supports continuity, while separate record-level policies restrict different teams. Store exception reasons and send audit alerts.
+রিসেপশন, রোগীর সিরিয়াল ও চিকিৎসা নথিতে ভূমিকা অনুযায়ী তথ্য দেখানোর পরিকল্পনা এখানে আছে।
+school-management|School & Institute Management System|Learning & People|Schools, madrasahs and institute administrators|Publishing marks directly from draft data can expose unfinished results or overwrite prior sessions.|Publish an approved result snapshot.|Results review|Publication batch|Class 8 · Section A~Draft scores~Exam office review~Publish snapshot
+Teacher edits assigned scores. Exam office reviews a batch. Institute approver publishes. Guardian sees only linked student results.
+Academic workspace|Result and grading service|Session and score store|Publication worker
+result_batch|score_entry|grade_rule_version|published_result
+exam_officer|result-batches|session=2026;class=8;grade_version=2|REVIEW
+Bind marks, membership and grading rules to the same academic session. Prevent publication with missing required scores. Corrections create a reviewed replacement linked to the previous result and keep the original visible to authorized reviewers.
+Create a grading batch;Enter and validate scores;Review exceptions and approve;Publish a versioned snapshot
+Snapshots preserve what guardians saw at release. Live pilot reporting can use a draft projection, while published transcripts refer to a version.
+নম্বর জমা থেকে ফলাফল অনুমোদন ও প্রকাশ পর্যন্ত একাডেমিক সেশনভিত্তিক নকশা।
+web-platform|Website Development Platform|Digital Platforms|Teams publishing business websites and content portals|A content editor can change a slug and quietly break inbound links, metadata and navigation.|Publish pages as validated releases.|Responsive publishing|Page metadata|Services page~SEO title reviewed~Canonical selected~Release preview
+Author edits drafts. Reviewer approves content and accessible media. Publisher promotes revisions. Visitor sees public releases.
+Editor and preview|Content release service|Content revision store|Static output and CDN
+page|page_revision|slug_redirect|site_release
+publisher|releases|revision=REV-22;route=/services;locale=en|PUBLISHED
+Build HTML, metadata, sitemap and redirects from the same approved revision. Fail on route or canonical collisions. Prefer immutable deployment artifacts and promote via release pointer. Staging previews must stay out of public indexing.
+Draft structured content;Validate routes, metadata and alt text;Build and preview the release;Promote or roll back the artifact
+Static output reduces public server obligations and improves caching. High-frequency pages may need server rendering with an invalidation policy.
+সম্পাদনা, মেটাডেটা ও লিংক যাচাই থেকে ওয়েবসাইট প্রকাশ পর্যন্ত পুনর্ব্যবহারযোগ্য নকশা।
+mobile-app|Mobile App Development Framework|Digital Platforms|App teams building Android and iOS services|A user submits an update offline and receives no clear explanation when server data later conflicts.|Make every sync outcome visible.|Offline mobile flow|Sync status|Draft saved locally~Waiting for network~Server version changed~Review changes
+Account holder sees their own drafts. Support can view anonymized diagnostics with authorization. Service operators handle account policy.
+Mobile client|Sync API|Versioned resource store|Notification and diagnostics service
+sync_operation|resource_revision|device_session|sync_receipt
+mobile_user|sync-operations|resource=R-42;base_version=5;operation_id=OP-18|QUEUED
+Store an encrypted or appropriately scoped local queue and retain a stable operation ID across restarts. Server checks resource authorization and base version. Replays return the prior confirmation and true conflicts enter an explicit review state.
+Save draft and pending operation;Retry with stable ID after reconnect;Apply or show conflict;Confirm and retire local queue entry
+Use Flutter where one interface can serve both platforms. Prefer native modules or native apps where platform-specific accessibility, background policies or hardware integrations dominate.
+অফলাইনে পরিবর্তন সংরক্ষণ, সংযোগ ফিরলে সিঙ্ক এবং ডেটা সংঘাত দেখানোর নকশা।
+custom-software|Custom Software Development Framework|Digital Platforms|Operations teams with document and request approvals|Approval routing lives in message threads, making it hard to tell who owns a request or why it was rejected.|Version the approval route.|Request inbox|Approval history|Travel request~Finance review~Manager sign-off~Evidence retained
+Requester submits and sees their own request. Named reviewer decides assigned steps. Process owner versions rules. Auditor reviews append-only decisions.
+Request portal|Approval workflow engine|Request and decision store|Notification worker
+approval_request|workflow_version|approval_step|decision_event
+reviewer|decisions|request=REQ-25;step=FINANCE;decision=approve;version=2|APPROVED
+Capture rule version when the request is submitted. Decision writes validate assignment, separation of duties and expected step version. A changed workflow applies to newly started requests unless an authorized migration is recorded.
+Choose a request type;Create route from versioned rules;Decide step with reason;Close request and make the decision history available
+A bounded workflow engine handles sequential and parallel approvals without a general scripting platform. Add configurable rule types only when discovery identifies demand.
+আবেদন, অনুমোদনের ধাপ ও সিদ্ধান্তের ইতিহাস রাখার একটি কাস্টম সফটওয়্যার উদাহরণ।
+inventory|Inventory & Warehouse Management|Business Operations|Warehouse receivers, pickers and inventory controllers|Transfers disappear from view between dispatch and receipt, and partial receiving can inflate availability.|Track in-transit and received stock separately.|Warehouse movement|Transfer receipt|Transfer WH-018~12 dispatched~8 received~4 still in transit
+Dispatcher records source movement. Receiver confirms actual units. Controller authorizes adjustments. Auditor sees movement history.
+Warehouse workspace|Movement posting service|Stock movement ledger|Reconciliation projection
+warehouse_transfer|transfer_line|movement_entry|receipt_event
+receiver|transfer-receipts|transfer=WH-018;quantity=8;scan_id=SCAN-41|PARTIAL
+Track physical on hand, reserved and available separately. Dispatch moves units out of source on-hand and into transit. Receipt moves only verified units into destination stock. Idempotency is scoped to the receipt and scanner event. Adjustments carry reason codes.
+Approve a source-to-destination transfer;Dispatch to in-transit balance;Receive and reconcile a partial shipment;Close or record a discrepancy
+Ledger-first design allows reconciliation and immutable history. Indexed per-location projections make available quantities fast to read and can be rebuilt.
+গুদাম বদলের সময় পথে থাকা পণ্য, আংশিক রিসিভ ও গরমিল মিলিয়ে দেখার নকশা।
+accounting|Accounting Software|Business Operations|Small business bookkeepers, accountants and finance reviewers|Manual edits to posted amounts can break the trial balance and make an earlier report impossible to reproduce.|Post balanced, reversible journals.|Journal review|Trial balance|Sales invoice~Debit receivable~Credit revenue~Balanced entry
+Bookkeeper drafts journals. Approver posts and reverses. Controller closes periods. Auditor sees source evidence and posting history.
+Finance workspace|Journal posting service|General ledger store|Trial balance projection
+journal|journal_line|accounting_period|reversal_link
+accountant|journals|debit_paisa=100000;credit_paisa=100000;period=2026-12|POSTED
+Keep fixed-scale currency amounts and balance each journal within a transaction. Prevent postings into locked periods. Use dated reversing entries against immutable posted journals. Reconcile the general ledger movement with the trial balance by period.
+Draft balanced journal lines;Validate accounts and open period;Post immutable lines;Reverse or report by period
+Derive postings from transaction evidence. Materialize read models for reports while keeping complete source-to-journal traceability.
+ডেবিট-ক্রেডিট মেলানো, বন্ধ হিসাবকাল সুরক্ষিত রাখা ও ভুল এন্ট্রি রিভার্স করার নকশা।
+hr-payroll|HR & Payroll Management|Learning & People|HR coordinators, payroll accountants and reviewers|A salary or attendance correction can silently change a payroll run that employees already received.|Freeze an approved payroll snapshot.|Payroll review|Payslip detail|December pay run~Attendance imported~Gross and deductions~Approved snapshot
+HR maintains employee records. Payroll preparer builds runs. Approver authorizes release. Employee reads their own payslip.
+HR workspace|Payroll calculation service|Private payroll store|Payslip job and access log
+payroll_run|employee_snapshot|payroll_line|payslip_issue
+payroll_approver|payroll-runs|period=2026-12;pay_group=HQ;rules_version=7|APPROVED
+Bind each payroll run to approved rule versions and effective-dated salary and attendance inputs. Store immutable computation details. Pay corrections in an adjustment run. Protect payslips with employee ownership and keep salary values out of routine logs.
+Freeze effective inputs;Calculate gross, adjustments and net;Review and approve;Issue payslips and record later corrections separately
+A deterministic calculation model supports recomputation for audit, but approval freezes the employee-facing value. Jurisdiction-specific statutory rules require confirmation.
+বেতন হিসাব, অনুমোদিত পে-রান ও কর্মীর নিজের পে-স্লিপে নিরাপদ প্রবেশের নকশা।
+restaurant-pos|Restaurant Management Software|Commerce|Restaurants with floor staff, kitchen and cashier|Repeated sends and late edits can make the kitchen prepare a dish twice or miss a cancellation.|Give every kitchen ticket a guarded lifecycle.|Table service|Kitchen display|Table 04~Order sent to hot line~Preparing~Ready for pickup
+Server takes orders and requests changes. Kitchen updates assigned stations. Cashier settles bills. Manager approves voids and reconciles.
+Order workspace|Ticket and bill service|Orders and kitchen tickets|Kitchen event delivery
+restaurant_order|order_item|kitchen_ticket|tender_split
+server|kitchen-tickets|order=O-104;station=HOT;client_key=SEND-104|SENT
+Commit order and station-specific ticket with an outbox event. Repeated sends return the original ticket. Kitchen accepts progressive states and tracks a revision or explicit void once work has started. Reconcile split tender against the bill total.
+Take table order and modifiers;Send currently unsent items to a station;Move ticket from preparing to ready;Settle and reconcile split payment
+Ticket revisions avoid silently mutating work already acknowledged by the kitchen. Offline service can stage drafts and reconcile with the authoritative ticket store.
+ওয়েটার থেকে কিচেন এবং ক্যাশিয়ার পর্যন্ত অর্ডার, রান্নার অবস্থা ও বিলের প্রবাহ।
+lms|Learning Management System|Learning & People|Training providers, instructors and enrolled learners|A skipped lesson or repeated completion event can issue a certificate before the course requirements are met.|Evaluate completion against a course version.|Learner dashboard|Certificate view|Course progress~Assessment attempt~Completion evaluated~Certificate issued
+Instructor manages draft modules. Reviewer publishes courses. Learner views enrolled content and attempts. Training admin handles enrollments and revocation policy.
+Learner workspace|Enrollment and progress service|Course and attempt store|Certificate issuer
+enrollment|module_completion|assessment_attempt|course_certificate
+learner|module-completions|enrollment=EN-91;module=M-4;course_version=2|RECORDED
+Authorize all content against enrollment and bind published rules to a version. Evaluate required lessons and passing assessment server-side. Enforce one certificate per eligible enrollment and version. The verification view exposes minimum identity data with consent policy.
+Enroll in a published course;Complete modules and submit attempt;Evaluate eligibility against version;Issue a certificate or display remaining requirements
+Course versioning preserves issued outcomes when content changes. Deliberately migrate unfinished learners only with visible policy and audit history.
+কোর্সে ভর্তি, পাঠ ও মূল্যায়ন সম্পন্ন করা এবং নিয়ম মেনে সার্টিফিকেট দেওয়ার নকশা।

@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/deals",
+  "request": {
+    "next_stage": "qualified",
+    "version": 3,
+    "note": "Intro booked"
+  },
+  "response": {
+    "id": "synthetic-101",
+    "state": "QUALIFIED",
+    "version": 1
+  },
+  "example": "synthetic"
+}

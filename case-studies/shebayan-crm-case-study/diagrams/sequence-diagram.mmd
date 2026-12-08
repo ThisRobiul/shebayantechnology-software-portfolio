@@ -1,0 +1,14 @@
+sequenceDiagram
+    actor U as Sales Rep
+    participant A as Pipeline transition service
+    participant S as Deals and activity ledger
+    U->>A: POST /v1/deals
+    A->>S: Check scope, key and current state
+    alt First valid write
+        S-->>A: Commit and return QUALIFIED
+    else Same key and payload
+        S-->>A: Return recorded result
+    else Version or payload conflict
+        S-->>A: Reject update
+    end
+    A-->>U: Record, replay or conflict

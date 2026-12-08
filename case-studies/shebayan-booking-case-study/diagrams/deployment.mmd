@@ -1,0 +1,6 @@
+flowchart TD
+    P["Browser or client"] --> E["Public edge and TLS"]
+    E --> A["Hold and confirmation service runtime"]
+    A --> D["Private data store"]
+    A --> W["Restricted worker"]
+    D --> S["Encrypted backup"]

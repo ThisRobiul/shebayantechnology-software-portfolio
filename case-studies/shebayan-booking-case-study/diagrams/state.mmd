@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Available
+    Available --> Held
+    Held --> Confirmed
+    Confirmed --> Completed
+    Held --> Expired
+    Confirmed --> Cancelled

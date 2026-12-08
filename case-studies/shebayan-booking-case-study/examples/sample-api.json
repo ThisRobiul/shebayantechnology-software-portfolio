@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/reservations",
+  "request": {
+    "resource": "CEDAR",
+    "start": "2026-12-15T04:00:00Z",
+    "end": "2026-12-15T04:30:00Z"
+  },
+  "response": {
+    "id": "synthetic-101",
+    "state": "HELD",
+    "version": 1
+  },
+  "example": "synthetic"
+}

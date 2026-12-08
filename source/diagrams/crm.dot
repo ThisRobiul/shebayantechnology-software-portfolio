@@ -1,0 +1,3 @@
+digraph { graph [bgcolor="transparent",rankdir=LR,pad=0.20,nodesep=0.18,ranksep=0.35];
+    node [shape=box,style="rounded,filled",fillcolor="#e7f3f0",color="#83ada7",fontname="DejaVu Sans",fontsize=15,margin=".2,.13"];
+    edge [color="#416577",arrowsize=.72]; n0 [label="Sales workspace"]; n1 [label="Pipeline transition service"]; n2 [label="Deals and activity ledger"]; n3 [label="Reminder queue"]; n0 -> n1; n1 -> n2; n1 -> n3; }

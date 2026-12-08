@@ -1,0 +1,32 @@
+erDiagram
+    ENROLLMENT ||--o{ MODULE_COMPLETION : relates_to
+    ENROLLMENT ||--o{ ASSESSMENT_ATTEMPT : relates_to
+    ENROLLMENT ||--o{ COURSE_CERTIFICATE : relates_to
+    ENROLLMENT {
+        uuid id PK
+        string learner_id
+        string course_id
+        int course_version
+        string state
+    }
+    MODULE_COMPLETION {
+        uuid id PK
+        string enrollment_id
+        string module_id
+        string completed_at
+        string evidence_type
+    }
+    ASSESSMENT_ATTEMPT {
+        uuid id PK
+        string enrollment_id
+        string assessment_id
+        string attempt_no
+        int score
+    }
+    COURSE_CERTIFICATE {
+        uuid id PK
+        string enrollment_id
+        int course_version
+        string certificate_id
+        string issued_at
+    }

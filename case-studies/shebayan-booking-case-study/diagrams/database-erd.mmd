@@ -1,0 +1,32 @@
+erDiagram
+    RESERVATION ||--o{ RESERVED_INTERVAL : relates_to
+    RESERVATION ||--o{ BOOKING_PAYMENT : relates_to
+    RESERVATION ||--o{ BOOKING_EVENT : relates_to
+    RESERVATION {
+        uuid id PK
+        string tenant_id
+        string resource_id
+        string venue_zone
+        string status
+    }
+    RESERVED_INTERVAL {
+        uuid id PK
+        string reservation_id
+        string start_at
+        string end_at
+        string expires_at
+    }
+    BOOKING_PAYMENT {
+        uuid id PK
+        string reservation_id
+        string payment_key
+        string state
+        int amount_paisa
+    }
+    BOOKING_EVENT {
+        uuid id PK
+        string reservation_id
+        string actor_id
+        string event_kind
+        string created_at
+    }
