@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from html import escape as h
 import csv
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -275,6 +276,11 @@ def linkedin(s):
 """
     return f"# LinkedIn post\n\n## English\n\n{copy}\n## বাংলা\n\n{bn}"
 
+def role_parts(sentence):
+    verbs = r"records|approves|reconciles|assigns|manages|packs|works|maintains|coordinates|views|sees|reports|edits|reviews|publishes|tracks|handles|reads|submits|decides|configures|prepares|controls|writes|updates|settles|takes|requests"
+    match = re.match(rf"^(.+?) ((?:{verbs}) .+)$", sentence, re.I)
+    return match.groups() if match else sentence.split(" ",1)
+
 def generate_repo(s):
     repo=out/s.repo
     files={}
@@ -284,7 +290,7 @@ def generate_repo(s):
     response={"id":"synthetic-101","state":s.result,"version":1}
     role_rows=[]
     for role in s.roles.rstrip(".").split(". "):
-        label,action=role.split(" ",1)
+        label,action=role_parts(role)
         role_rows.append(f"| {label} | {action} | Assigned scope and permitted operation only |")
     features=[]
     verbs=["Configure","Operate","Review","Control","Reconcile","Audit"]

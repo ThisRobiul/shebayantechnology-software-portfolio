@@ -4,7 +4,7 @@
 
 | Role label | Permitted work | Boundary |
 | --- | --- | --- |
-| Sales | rep works owned leads | Assigned scope and permitted operation only |
+| Sales rep | works owned leads | Assigned scope and permitted operation only |
 | Manager | manages pipeline rules and team tasks | Assigned scope and permitted operation only |
 | Admin | handles imports and field permissions | Assigned scope and permitted operation only |
 
